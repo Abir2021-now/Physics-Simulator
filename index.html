@@ -1,0 +1,256 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050711">
+  <title>PHYSICS.EXE — Simulation Lab</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">⚛</div>
+        <div>
+          <h1>PHYSICS<span>.EXE</span></h1>
+          <small>INTERACTIVE SIMULATION LAB</small>
+        </div>
+      </div>
+
+      <div class="system-status">
+        <span class="live-dot"></span>
+        SYSTEM ONLINE
+      </div>
+
+      <div class="version">BUILD 001.26</div>
+    </header>
+
+    <main class="workspace">
+
+      <aside class="sidebar">
+        <div class="section-title">SIMULATION MODES</div>
+
+        <button class="mode active" data-mode="gravity">
+          <span>◉</span> Gravity Field
+        </button>
+        <button class="mode" data-mode="magnet">
+          <span>✳</span> Magnetic Field
+        </button>
+        <button class="mode" data-mode="blackhole">
+          <span>◉</span> Black Hole
+        </button>
+        <button class="mode" data-mode="explosion">
+          <span>✺</span> Explosion
+        </button>
+        <button class="mode" data-mode="repel">
+          <span>⦿</span> Repulsion
+        </button>
+                  <button class="mode" data-mode="fluid">
+                          <span>≋</span> Fluid Simulation
+                  </button>
+                <button class="mode" data-mode="vortex">
+                          <span>◎</span> Vortex Field
+               </button>
+               <button class="mode" data-mode="orbit">
+                         <span>✧</span> Orbital System
+                </button>
+
+
+        <div class="sidebar-divider"></div>
+
+        <div class="section-title">PHYSICS PARAMETERS</div>
+
+        <div class="control">
+          <div class="control-label">
+            <label>GRAVITY</label>
+            <output id="gravityValue">0.15</output>
+          </div>
+          <input id="gravity" type="range" min="0" max="1" step="0.01" value="0.15">
+        </div>
+
+        <div class="control">
+          <div class="control-label">
+            <label>PARTICLE COUNT</label>
+            <output id="countValue">100</output>
+          </div>
+          <input id="count" type="range" min="10" max="500" step="10" value="100">
+        </div>
+
+        <div class="control">
+          <div class="control-label">
+            <label>VELOCITY</label>
+            <output id="velocityValue">2.0</output>
+          </div>
+          <input id="velocity" type="range" min="0.1" max="8" step="0.1" value="2">
+        </div>
+
+        <div class="control">
+          <div class="control-label">
+            <label>PARTICLE SIZE</label>
+            <output id="sizeValue">3</output>
+          </div>
+          <input id="size" type="range" min="1" max="10" step="1" value="3">
+        </div>
+
+        <div class="control">
+          <div class="control-label">
+            <label>FORCE POWER</label>
+            <output id="forceValue">500</output>
+          </div>
+          <input id="force" type="range" min="100" max="2000" step="50" value="500">
+        </div>
+
+
+        <div class="sidebar-divider"></div>
+        
+
+        <div class="section-title">APPEARANCE</div>
+        <div class="color-picker">
+          <button class="color active" data-color="#00e5ff" style="--c:#00e5ff"></button>
+          <button class="color" data-color="#bc65ff" style="--c:#bc65ff"></button>
+          <button class="color" data-color="#ff3d9a" style="--c:#ff3d9a"></button>
+          <button class="color" data-color="#a3ff64" style="--c:#a3ff64"></button>
+          <button class="color" data-color="#ffb84d" style="--c:#ffb84d"></button>
+        </div>
+
+        <div class="sidebar-divider"></div>
+
+        <button class="reset-button" id="reset">↻ RESET SIMULATION</button>
+      </aside>
+
+      <section class="simulation">
+
+        <div class="simulation-header">
+          <div>
+            <h2>PHYSICS ENVIRONMENT</h2>
+            <p>Interactive particle simulation</p>
+          </div>
+          <div class="sim-badge">
+            <span class="live-dot"></span> RUNNING
+          </div>
+        </div>
+
+        <div class="canvas-container">
+          <canvas id="canvas"></canvas>
+
+          <div class="canvas-overlay top-left">
+            <span>● LIVE SIMULATION</span>
+          </div>
+
+          <div class="canvas-overlay top-right">
+            X: <span id="mouseX">0</span>
+            Y: <span id="mouseY">0</span>
+          </div>
+
+          <div class="canvas-overlay bottom-left">
+            DRAG YOUR MOUSE TO INTERACT
+          </div>
+
+          <div class="canvas-overlay bottom-right">
+            <span id="particleCount">100</span> OBJECTS
+          </div>
+        </div>
+
+        <div class="simulation-controls">
+          <button id="play" class="action primary">Ⅱ PAUSE</button>
+          <button id="step" class="action">▶ STEP</button>
+          <button id="spawn" class="action">＋ SPAWN</button>
+          <button id="burst" class="action">✺ BURST</button>
+
+          <div class="speed-control">
+            <label>TIME SCALE</label>
+            <select id="timeScale">
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="1.5">1.5x</option>
+              <option value="2">2x</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="telemetry">
+          <div class="telemetry-card">
+            <small>PARTICLES</small>
+            <strong id="statParticles">100</strong>
+          </div>
+          <div class="telemetry-card">
+            <small>FPS</small>
+            <strong id="statFPS">60</strong>
+          </div>
+          <div class="telemetry-card">
+            <small>TOTAL ENERGY</small>
+            <strong id="statEnergy">0</strong>
+          </div>
+          <div class="telemetry-card">
+            <small>AVG SPEED</small>
+            <strong id="statSpeed">0</strong>
+          </div>
+        </div>
+      </section>
+
+      <aside class="rightbar">
+        <div class="section-title">SYSTEM MONITOR</div>
+
+        <div class="monitor-card">
+          <small>ACTIVE MODE</small>
+          <h3 id="activeMode">GRAVITY</h3>
+          <div class="monitor-line"></div>
+          <small>ENGINE STATUS</small>
+          <h3 class="green">OPERATIONAL</h3>
+        </div>
+
+        <div class="section-title">INTERACTION</div>
+        <div class="instruction">
+          <span>🖱</span>
+          <div>
+            <b>Mouse movement</b>
+            <small>Influence nearby particles</small>
+          </div>
+        </div>
+        <div class="instruction">
+          <span>🖱</span>
+          <div>
+            <b>Click canvas</b>
+            <small>Spawn particle cluster</small>
+          </div>
+        </div>
+        <div class="instruction">
+          <span>⌨</span>
+          <div>
+            <b>SPACE</b>
+            <small>Pause / resume</small>
+          </div>
+        </div>
+        <div class="instruction">
+          <span>⌨</span>
+          <div>
+            <b>R</b>
+            <small>Reset environment</small>
+          </div>
+        </div>
+
+        <div class="section-title">EVENT LOG</div>
+        <div class="event-log" id="eventLog">
+          <p>System initialized...</p>
+          <p>Physics engine loaded.</p>
+          <p>Awaiting commands...</p>
+        </div>
+
+        <div class="system-footer">
+          <span class="live-dot"></span> ALL SYSTEMS NORMAL
+        </div>
+      </aside>
+
+    </main>
+    <footer>
+      PHYSICS.EXE © 2026 <span>POWERED BY JAVASCRIPT PHYSICS ENGINE</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
