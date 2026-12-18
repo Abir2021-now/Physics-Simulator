@@ -135,6 +135,23 @@ class Particle {
       ay += nx * tangentialForce - ny * radialForce;
     }
 
+    // Orbital system
+    if (mode === "orbit") {
+      const cx = width / 2;
+      const cy = height / 2;
+
+      const dx = cx - this.x;
+      const dy = cy - this.y;
+      const distanceSq = dx * dx + dy * dy + 100;
+      const distance = Math.sqrt(distanceSq);
+
+      const strength = Math.min(config.force, 2000) / 500;
+      const acceleration = Math.min(0.32, 0.9 * strength / distance);
+
+      ax += dx / distance * acceleration;
+      ay += dy / distance * acceleration;
+    }
+    
     // Black hole
     if (mode === "blackhole") {
       const dx = width / 2 - this.x;
@@ -329,6 +346,34 @@ function collideParticles() {
   }
 }
 
+function drawOrbitalSystem() {
+  const cx = width / 2;
+  const cy = height / 2;
+  const maxRadius = Math.min(width, height) * 0.42;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  ctx.fillStyle = "#ffdf7a";
+  ctx.shadowBlur = 24;
+  ctx.shadowColor = "#ffb84d";
+  ctx.beginPath();
+  ctx.arc(0, 0, 8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "rgba(0, 229, 255, 0.22)";
+  ctx.lineWidth = 1;
+
+  for (let i = 1; i <= 6; i++) {
+    ctx.beginPath();
+    ctx.arc(0, 0, (maxRadius / 6) * i, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
 function drawBlackHole() {
   const x = width / 2;
   const y = height / 2;
@@ -477,6 +522,7 @@ function render() {
   if (mode === "blackhole") drawBlackHole();
   if (mode === "magnet") drawMagneticField();
   if (mode === "vortex") drawVortexField();
+  if (mode === "orbit") drawOrbitalSystem();
 
   // Draw particles.
   for (const p of particles) {
@@ -575,7 +621,22 @@ document.querySelectorAll(".mode").forEach(button => {
     button.classList.add("active");
 
     mode = button.dataset.mode;
+    if (mode === "orbit") {
+      const cx = width / 2;
+      const cy = height / 2;
 
+      for (const p of particles) {
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        const distance = Math.sqrt(dx * dx + dy * dy) + 10;
+        const speed = Math.sqrt(
+          0.18 * Math.min(config.force, 2000) / distance
+        );
+
+        p.vx += (-dy / distance) * speed;
+        p.vy += (dx / distance) * speed;
+      }
+    }
     $("activeMode").textContent = mode.toUpperCase();
 
     log(`MODE CHANGED: ${mode.toUpperCase()}`);
