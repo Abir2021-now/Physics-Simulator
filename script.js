@@ -346,6 +346,68 @@ function collideParticles() {
   }
 }
 
+function updateFluid(dt) {
+  const cellSize = 38;
+  const grid = new Map();
+  const restDistance = 18;
+  const viscosity = 0.025;
+  const pressure = 0.12;
+
+  for (const p of particles) {
+    const gx = Math.floor(p.x / cellSize);
+    const gy = Math.floor(p.y / cellSize);
+    const key = `${gx},${gy}`;
+
+    if (!grid.has(key)) grid.set(key, []);
+    grid.get(key).push(p);
+  }
+
+  for (const p of particles) {
+    const gx = Math.floor(p.x / cellSize);
+    const gy = Math.floor(p.y / cellSize);
+
+    for (let ox = -1; ox <= 1; ox++) {
+      for (let oy = -1; oy <= 1; oy++) {
+        const nearby = grid.get(`${gx + ox},${gy + oy}`);
+        if (!nearby) continue;
+
+        for (const q of nearby) {
+          if (p === q) continue;
+
+          const dx = q.x - p.x;
+          const dy = q.y - p.y;
+          const distanceSq = dx * dx + dy * dy;
+
+          if (distanceSq >= restDistance * restDistance || distanceSq < 0.001) {
+            continue;
+          }
+
+          const distance = Math.sqrt(distanceSq);
+          const nx = dx / distance;
+          const ny = dy / distance;
+          const overlap = restDistance - distance;
+
+          const force = overlap * pressure * dt;
+
+          p.vx -= nx * force;
+          p.vy -= ny * force;
+          q.vx += nx * force;
+          q.vy += ny * force;
+
+          const relativeVx = q.vx - p.vx;
+          const relativeVy = q.vy - p.vy;
+          const smoothing = viscosity * dt;
+
+          p.vx += relativeVx * smoothing;
+          p.vy += relativeVy * smoothing;
+          q.vx -= relativeVx * smoothing;
+          q.vy -= relativeVy * smoothing;
+        }
+      }
+    }
+  }
+}
+
 function drawOrbitalSystem() {
   const cx = width / 2;
   const cy = height / 2;
@@ -537,8 +599,11 @@ function update(dt) {
     p.update(dt);
   }
 
-  collideParticles();
+  if (mode === "fluid") {
+    updateFluid(dt);
+  }
 
+  collideParticles();
   particles = particles.filter(p => p.life > 0);
 }
 
