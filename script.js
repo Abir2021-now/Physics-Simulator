@@ -134,6 +134,23 @@ class Particle {
       ax += -ny * tangentialForce - nx * radialForce;
       ay += nx * tangentialForce - ny * radialForce;
     }
+    
+    // Explosion field
+    if (mode === "explosion") {
+      const cx = width / 2;
+      const cy = height / 2;
+      const dx = this.x - cx;
+      const dy = this.y - cy;
+      const distanceSq = dx * dx + dy * dy + 100;
+      const distance = Math.sqrt(distanceSq);
+
+      const strength =
+        (config.force / 500) * Math.min(0.3, 260 / distance);
+
+      ax += dx / distance * strength;
+      ay += dy / distance * strength;
+    }
+    
 
     // Orbital system
     if (mode === "orbit") {
@@ -522,24 +539,12 @@ function drawMagneticField() {
 }
 
 function drawMouseField() {
-  if (!mouse.down) return;
-
-  ctx.save();
-
-  ctx.strokeStyle = mode === "repel" ? "#ff3d9a" : color;
-  ctx.shadowBlur = 15;
-  ctx.shadowColor = color;
-  ctx.lineWidth = 1;
-
-  ctx.beginPath();
-  ctx.arc(mouse.x, mouse.y, 70, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.arc(mouse.x, mouse.y, 35, 0, Math.PI * 2);
-  ctx.stroke();
-
-  ctx.restore();
+    ctx.strokeStyle =
+    mode === "repel"
+      ? "#ff3d9a"
+      : mode === "explosion"
+        ? "#ffb84d"
+        : color;
 }
 
 function updateTelemetry() {
@@ -686,6 +691,10 @@ document.querySelectorAll(".mode").forEach(button => {
     button.classList.add("active");
 
     mode = button.dataset.mode;
+    if (mode === "explosion") {
+      particles = [];
+      burst();
+    }
     if (mode === "orbit") {
       const cx = width / 2;
       const cy = height / 2;
