@@ -109,6 +109,31 @@ class Particle {
       ax += dx / distance * force * 0.03;
       ay += dy / distance * force * 0.03;
     }
+    
+    // Vortex field
+    if (mode === "vortex") {
+      const cx = width / 2;
+      const cy = height / 2;
+
+      const dx = cx - this.x;
+      const dy = cy - this.y;
+      const distance = Math.sqrt(dx * dx + dy * dy) + 10;
+
+      const nx = dx / distance;
+      const ny = dy / distance;
+
+      const desiredRadius = Math.min(width, height) * 0.28;
+      const radialError = distance - desiredRadius;
+      const strength = config.force / 500;
+
+      const tangentialForce =
+        Math.max(0.04, Math.min(0.28, 0.12 * strength));
+      const radialForce =
+        Math.max(-0.06, Math.min(0.06, radialError * 0.0008));
+
+      ax += -ny * tangentialForce - nx * radialForce;
+      ay += nx * tangentialForce - ny * radialForce;
+    }
 
     // Black hole
     if (mode === "blackhole") {
@@ -345,6 +370,33 @@ function drawBlackHole() {
   ctx.fill();
 }
 
+function drawVortexField() {
+  const cx = width / 2;
+  const cy = height / 2;
+  const rings = 8;
+  const maxRadius = Math.min(width, height) * 0.42;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+
+  for (let i = 1; i <= rings; i++) {
+    const radius = (maxRadius / rings) * i;
+    const rotation = frame * 0.012 * (1 + i * 0.08);
+
+    ctx.save();
+    ctx.rotate(rotation);
+    ctx.strokeStyle = `rgba(0, 229, 255, ${0.25 - i * 0.018})`;
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0.15, Math.PI * 1.55);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
 function drawMagneticField() {
   const x = width / 2;
   const y = height / 2;
@@ -424,6 +476,7 @@ function render() {
 
   if (mode === "blackhole") drawBlackHole();
   if (mode === "magnet") drawMagneticField();
+  if (mode === "vortex") drawVortexField();
 
   // Draw particles.
   for (const p of particles) {
